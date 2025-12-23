@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Delivery Route Planner</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f8;
+            padding: 20px;
+        }
+        .box {
+            background: white;
+            padding: 20px;
+            width: 450px;
+            border-radius: 6px;
+        }
+        input, select, button {
+            width: 100%;
+            margin: 5px 0;
+            padding: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>Smart Delivery Route Planner</h2>
+
+<div class="box">
+
+    <h4>Add Delivery Location</h4>
+    X Coordinate:
+    <input type="number" id="x">
+    Y Coordinate:
+    <input type="number" id="y">
+    Priority:
+    <select id="priority">
+        <option value="high">High</option>
+        <option value="medium">Medium</option>
+        <option value="low">Low</option>
+    </select>
+
+    <button onclick="addLocation()">Add Location</button>
+    <button onclick="calculateRoute()">Optimize Route</button>
+
+    <h4>Optimized Route</h4>
+    <div id="result"></div>
+
+</div>
+
+<script>
+let locations = [];
+
+function addLocation() {
+    let x = parseFloat(document.getElementById("x").value);
+    let y = parseFloat(document.getElementById("y").value);
+    let priority = document.getElementById("priority").value;
+
+    if (isNaN(x) || isNaN(y)) {
+        alert("Enter valid coordinates");
+        return;
+    }
+
+    locations.push({ x, y, priority });
+    alert("Location added");
+}
+
+function distance(a, b) {
+    return Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2);
+}
+
+function calculateRoute() {
+    let priorityOrder = { high: 1, medium: 2, low: 3 };
+
+    locations.sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
+
+    let route = [locations[0]];
+    let totalDistance = 0;
+    let remaining = locations.slice(1);
+
+    while (remaining.length > 0) {
+        let last = route[route.length - 1];
+        let nearestIndex = 0;
+        let minDist = distance(last, remaining[0]);
+
+        for (let i = 1; i < remaining.length; i++) {
+            let d = distance(last, remaining[i]);
+            if (d < minDist) {
+                minDist = d;
+                nearestIndex = i;
+            }
+        }
+
+        totalDistance += minDist;
+        route.push(remaining[nearestIndex]);
+        remaining.splice(nearestIndex, 1);
+    }
+
+    displayResult(route, totalDistance);
+}
+
+function displayResult(route, totalDistance) {
+    let output = "<b>Route:</b><br>";
+    route.forEach(r => {
+        output += `(${r.x}, ${r.y}) - ${r.priority}<br>`;
+    });
+
+    output += `<br><b>Total Distance:</b> ${totalDistance.toFixed(2)} units`;
+    document.getElementById("result").innerHTML = output;
+}
+</script>
+
+</body>
+</html>
